@@ -5,3 +5,4 @@
 !/.env.example
 /next-env.d.ts
 /*.tsbuildinfo
+AGENTS.md
