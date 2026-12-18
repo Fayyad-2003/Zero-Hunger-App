@@ -1,0 +1,46 @@
+import Form from "next/form";
+import { redirect } from "next/navigation";
+import { getSessionUser } from "../../features/auth/session";
+import { logoutAction } from "./actions";
+
+type Props = {
+  searchParams: Promise<{ error?: string | string[] }>;
+};
+
+export default async function DashboardPage({ searchParams }: Props) {
+  const session = await getSessionUser();
+  if (session.status === "unauthenticated") redirect("/login");
+
+  if (session.status !== "authenticated") {
+    return (
+      <main>
+        <p role="alert">تعذّر تحميل بيانات الحساب. حاول مجددًا.</p>
+      </main>
+    );
+  }
+
+  const { user } = session;
+
+  const { error } = await searchParams;
+
+  return (
+    <main>
+      <h1>حسابي</h1>
+      <p>مرحبًا، {user.name}</p>
+      <p>
+        البريد الإلكتروني <bdi>{user.email}</bdi>
+      </p>
+      <p>
+        الدور <bdi>{user.role}</bdi>
+      </p>
+
+      {error === "logout" && (
+        <p role="alert">تعذّر تسجيل الخروج. حاول مجددًا.</p>
+      )}
+
+      <Form action={logoutAction}>
+        <button type="submit">تسجيل الخروج</button>
+      </Form>
+    </main>
+  );
+}

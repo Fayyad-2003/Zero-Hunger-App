@@ -2,26 +2,24 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\Auth\RegisterUser;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 
 class RegistrationController extends Controller
 {
-    public function __invoke(RegisterRequest $request): JsonResponse
+    public function __invoke(RegisterRequest $request, RegisterUser $registerUser): JsonResponse
     {
         $data = $request->validated();
 
-        $user = new User([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => $data['password'],
-        ]);
-
-        $user->role = UserRole::from($data['role']);
-        $user->save();
+        $user = $registerUser->execute(
+            name: $data['name'],
+            email: $data['email'],
+            password: $data['password'],
+            role: UserRole::from($data['role']),
+        );
 
         return response()->json([
             'data' => [
