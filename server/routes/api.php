@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Api\AdminSessionController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ListDonationsController;
 use App\Http\Controllers\Api\RegistrationController;
+use App\Http\Controllers\Api\StoreDonationController;
 use App\Http\Middleware\EnsureAdminOrigin;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -23,6 +25,9 @@ Route::post('/v1/login', [AuthController::class, 'login'])
 Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me'])->name('api.v1.me');
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.v1.logout');
+    Route::post('/donations', StoreDonationController::class)->name('api.v1.donations.store');
+    Route::get('/donations', ListDonationsController::class)
+        ->name('api.v1.donations.index');
 });
 
 Route::prefix('v1/admin')->middleware(['auth:sanctum', EnsureUserIsAdmin::class])->name('api.v1.admin.')->group(function () {
