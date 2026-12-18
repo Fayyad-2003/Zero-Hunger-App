@@ -2,6 +2,7 @@ import Form from "next/form";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../features/auth/session";
 import { logoutAction } from "./actions";
+import Link from "next/link";
 
 type Props = {
   searchParams: Promise<{ error?: string | string[] }>;
@@ -33,6 +34,16 @@ export default async function DashboardPage({ searchParams }: Props) {
       <p>
         الدور <bdi>{user.role}</bdi>
       </p>
+
+      <p>
+        <Link href="/donations">التبرعات المتاحة</Link>
+      </p>
+
+      {user.role === "donor" && (
+        <p>
+          <Link href="/donations/new">نشر تبرع</Link>
+        </p>
+      )}
 
       {error === "logout" && (
         <p role="alert">تعذّر تسجيل الخروج. حاول مجددًا.</p>

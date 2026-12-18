@@ -56,3 +56,7 @@ export async function endSession() {
   cookieStore.set(cookieName, "", { ...cookieOptions, maxAge: 0 });
   return true;
 }
+
+export async function getSessionToken() {
+  return (await cookies()).get(cookieName)?.value;
+}
