@@ -37,7 +37,9 @@ npm ci
 npm run dev
 ```
 
-تعرض الصفحتان نتيجة الطلب إلى `GET /api/v1/health`. عند تغيير عنوان الـ API، انسخ `.env.example` إلى `.env.local` داخل المشروع المطلوب واضبط `API_BASE_URL` في `client` أو `VITE_API_BASE_URL` في `admin`. في الخادم، يحدد `CORS_ALLOWED_ORIGINS` نطاقات لوحة التحكم التي يُسمح لها بطلب مسار فحص الاتصال عبر المتصفح.
+تحتاج لوحة التحكم إلى Laravel وVite. يمرّر Vite الطلبات تحت `/api/v1/admin` إلى Laravel، ويُضبط عنوان الخادم عبر `LARAVEL_PROXY_TARGET` في `admin/.env.local` عند تغيير المنفذ. اضبط `ADMIN_ORIGIN` في `server/.env` على عنوان اللوحة.
+
+عند النشر، قدّم ملفات لوحة React ومرّر `/api/v1/admin` إلى Laravel من النطاق نفسه، واضبط `ADMIN_ORIGIN` على عنوان HTTPS للوحة و`SESSION_SECURE_COOKIE=true` على الخادم. يستخدم الموقع العام `API_BASE_URL` في `client/.env.local` للاتصال بـ Laravel.
 
 ## التحقق
 

@@ -10,9 +10,12 @@ type User = { name: string; email: string; role: string };
 
 type UserResult =
   | { status: "authenticated"; user: User }
-  | { status: "unauthenticated" | "unavailable" };
+  | { status: "forbidden" | "unauthenticated" | "unavailable" };
 
-function authRequest(path: "/login" | "/me" | "/logout", init: RequestInit) {
+function authRequest(
+  path: "/login" | "/me" | "/logout",
+  init: RequestInit,
+) {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
 
@@ -59,6 +62,7 @@ export async function fetchUser(token: string): Promise<UserResult> {
   });
 
   if (response?.status === 401) return { status: "unauthenticated" };
+  if (response?.status === 403) return { status: "forbidden" };
   if (!response?.ok) return { status: "unavailable" };
 
   const payload = await response.json().catch(() => null);

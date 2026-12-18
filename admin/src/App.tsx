@@ -1,57 +1,142 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from "react";
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001/api/v1';
-const healthUrl = `${apiBaseUrl.replace(/\/+$/, '')}/health`;
+type Admin = { name: string; email: string; role: string };
 
-const statusLabels = {
-  checking: 'جارٍ التحقق من اتصال الخادم…',
-  available: 'الخادم متصل',
-  unavailable: 'الخادم غير متاح حاليًا',
-};
+const sessionUrl = "/api/v1/admin/session";
 
 export default function App() {
-  const [status, setStatus] = useState<keyof typeof statusLabels>('checking');
-  const [attempt, setAttempt] = useState(0);
+  const [admin, setAdmin] = useState<Admin | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(3000)]);
 
-    async function checkApi() {
+    async function restoreSession() {
       try {
-        const response = await fetch(healthUrl, { cache: 'no-store', signal });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const response = await fetch(sessionUrl, {
+          headers: { Accept: "application/json" },
+          signal: controller.signal,
+          cache: "no-store",
+        });
 
-        const health: { status?: string } | null = await response.json();
-        if (!controller.signal.aborted) {
-          setStatus(health?.status === 'ok' ? 'available' : 'unavailable');
-        }
+        if (response.status === 401 || response.status === 403) return;
+        if (!response.ok) throw new Error();
+
+        const result = await response.json();
+        if (!controller.signal.aborted) setAdmin(result.data);
       } catch {
-        if (!controller.signal.aborted) setStatus('unavailable');
+        if (!controller.signal.aborted) setError("تعذّر التحقق من الجلسة.");
+      } finally {
+        if (!controller.signal.aborted) setChecking(false);
       }
     }
 
-    void checkApi();
+    void restoreSession();
     return () => controller.abort();
-  }, [attempt]);
+  }, []);
+
+  async function login(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+
+    setBusy(true);
+    setError("");
+
+    try {
+      const response = await fetch(sessionUrl, {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.get("email"),
+          password: form.get("password"),
+        }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        setError(result.message || "تعذّر تسجيل الدخول.");
+        return;
+      }
+
+      setAdmin(result.data);
+    } catch {
+      setError("تعذّر الاتصال بالخادم.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function logout() {
+    setBusy(true);
+    setError("");
+
+    try {
+      const response = await fetch(sessionUrl, {
+        method: "DELETE",
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) throw new Error();
+      setAdmin(null);
+    } catch {
+      setError("تعذّر تسجيل الخروج. حاول مجددًا.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (checking)
+    return (
+      <main>
+        <p role="status">جارٍ التحقق من الجلسة…</p>
+      </main>
+    );
 
   return (
     <main>
-      <h1>لوحة التحكم</h1>
-      <section aria-labelledby="api-heading">
-        <h2 id="api-heading">اتصال الخادم</h2>
-        <p role="status" data-status={status}>{statusLabels[status]}</p>
-        <button
-          type="button"
-          disabled={status === 'checking'}
-          onClick={() => {
-            setStatus('checking');
-            setAttempt((previous) => previous + 1);
-          }}
-        >
-          إعادة التحقق
-        </button>
-      </section>
+      <h1>لوحة الإدارة</h1>
+      {error && <p role="alert">{error}</p>}
+
+      {admin ? (
+        <>
+          <p>مرحبًا، {admin.name}</p>
+          <p>
+            <bdi>{admin.email}</bdi>
+          </p>
+          <button type="button" onClick={logout} disabled={busy}>
+            تسجيل الخروج
+          </button>
+        </>
+      ) : (
+        <form onSubmit={login}>
+          <p>
+            <label htmlFor="email">البريد الإلكتروني</label>
+            <br />
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="username"
+              required
+            />
+          </p>
+          <p>
+            <label htmlFor="password">كلمة المرور</label>
+            <br />
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+            />
+          </p>
+          <button type="submit" disabled={busy}>
+            {busy ? "جارٍ تسجيل الدخول…" : "دخول"}
+          </button>
+        </form>
+      )}
     </main>
   );
 }
