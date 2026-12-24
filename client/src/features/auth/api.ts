@@ -13,7 +13,7 @@ type UserResult =
   | { status: "forbidden" | "unauthenticated" | "unavailable" };
 
 function authRequest(
-  path: "/login" | "/me" | "/logout",
+  path: "/login" | "/me" | "/logout" | "/register",
   init: RequestInit,
 ) {
   const headers = new Headers(init.headers);
@@ -85,4 +85,37 @@ export async function revokeToken(token: string) {
   });
 
   return response?.ok === true || response?.status === 401;
+}
+
+export type RegisterInput = {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+  role: string;
+};
+
+type RegisterResult =
+  | { status: "created" }
+  | { status: "invalid"; errors: Record<string, string[]> }
+  | { status: "limited" | "unavailable" };
+
+export async function registerAccount(
+  input: RegisterInput,
+): Promise<RegisterResult> {
+  const response = await authRequest("/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  if (response?.status === 201) return { status: "created" };
+  if (response?.status === 429) return { status: "limited" };
+
+  if (response?.status === 422) {
+    const payload = await response.json().catch(() => null);
+    return { status: "invalid", errors: payload?.errors ?? {} };
+  }
+
+  return { status: "unavailable" };
 }

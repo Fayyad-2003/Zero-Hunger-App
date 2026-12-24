@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\DonationStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,7 +29,7 @@ class DonationPersistenceTest extends TestCase
         $donation->refresh();
 
         $this->assertTrue($donation->donor->is($donor));
-        $this->assertSame('available', $donation->status);
+        $this->assertSame(DonationStatus::Available, $donation->status);
         $this->assertSame('12.50', $donation->quantity_kg);
         $this->assertTrue($donation->expires_at->isFuture());
     }

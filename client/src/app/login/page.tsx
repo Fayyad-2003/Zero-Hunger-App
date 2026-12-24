@@ -1,8 +1,12 @@
 import Form from "next/form";
 import { loginAction } from "./actions";
+import Link from "next/link";
 
 type Props = {
-  searchParams: Promise<{ error?: string | string[] }>;
+  searchParams: Promise<{
+    error?: string | string[];
+    registered?: string | string[];
+  }>;
 };
 
 function loginErrorMessage(error: string | string[] | undefined) {
@@ -17,12 +21,15 @@ function loginErrorMessage(error: string | string[] | undefined) {
 }
 
 export default async function LoginPage({ searchParams }: Props) {
-  const { error } = await searchParams;
+  const { error, registered } = await searchParams;
   const message = loginErrorMessage(error);
 
   return (
     <main>
       <h1>تسجيل الدخول</h1>
+      {registered === "1" && (
+        <p role="status">تم إنشاء حسابك. سجّل الدخول للمتابعة.</p>
+      )}
       {message && <p role="alert">{message}</p>}
       <Form action={loginAction}>
         <p>
@@ -51,6 +58,9 @@ export default async function LoginPage({ searchParams }: Props) {
 
         <button type="submit">دخول</button>
       </Form>
+      <p>
+        ليس لديك حساب؟ <Link href="/register">أنشئ حسابًا</Link>
+      </p>
     </main>
   );
 }
