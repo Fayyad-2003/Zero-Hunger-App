@@ -40,8 +40,19 @@ export default async function DashboardPage({ searchParams }: Props) {
       </p>
 
       {user.role === "donor" && (
+        <>
+          <p>
+            <Link href="/donations/new">نشر تبرع</Link>
+          </p>
+          <p>
+            <Link href="/donations/mine">تبرعاتي ورموز الاستلام</Link>
+          </p>
+        </>
+      )}
+
+      {user.role === "volunteer" && (
         <p>
-          <Link href="/donations/new">نشر تبرع</Link>
+          <Link href="/claims">حجوزاتي</Link>
         </p>
       )}
 

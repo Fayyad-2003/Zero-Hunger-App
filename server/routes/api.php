@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Claims\ConfirmPickupController;
 use App\Http\Controllers\Api\Claims\ListClaimsController;
 use App\Http\Controllers\Api\Claims\ShowPickupCodeController;
 use App\Http\Controllers\Api\Donations\ListDonationsController;
+use App\Http\Controllers\Api\Donations\ListMyDonationsController;
 use App\Http\Controllers\Api\Donations\StoreDonationController;
 use App\Http\Middleware\EnsureAdminOrigin;
 use App\Http\Middleware\EnsureUserIsAdmin;
@@ -34,6 +35,7 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
 
     Route::post('/donations', StoreDonationController::class)->name('api.v1.donations.store');
     Route::get('/donations', ListDonationsController::class)->name('api.v1.donations.index');
+    Route::get('/my-donations', ListMyDonationsController::class)->name('api.v1.donations.mine');
 
     Route::post('/donations/{donation}/claim', ClaimDonationController::class)->name('api.v1.donations.claim');
     Route::get('/donations/{donation}/pickup-code', ShowPickupCodeController::class)->name('api.v1.donations.pickup-code');

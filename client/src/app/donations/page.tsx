@@ -1,17 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getSessionUser } from "../../features/auth/session";
+import ClaimButton from "../../features/donations/ClaimButton";
+import { dateFormatter } from "../../lib";
 import { getDonations } from "./data";
 
 type Props = {
   searchParams: Promise<{ page?: string | string[] }>;
 };
-
-const expiryFormatter = new Intl.DateTimeFormat("ar-SA", {
-  calendar: "gregory",
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Riyadh",
-});
 
 export default async function DonationsPage({ searchParams }: Props) {
   const { page: rawPage } = await searchParams;
@@ -19,7 +15,12 @@ export default async function DonationsPage({ searchParams }: Props) {
   const page =
     Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
-  const result = await getDonations(page);
+  const [result, session] = await Promise.all([
+    getDonations(page),
+    getSessionUser(),
+  ]);
+  const isVolunteer =
+    session.status === "authenticated" && session.user.role === "volunteer";
 
   if (result.status === "unauthenticated") redirect("/login");
 
@@ -58,9 +59,10 @@ export default async function DonationsPage({ searchParams }: Props) {
               <p>
                 ينتهي في{" "}
                 <time dateTime={donation.expires_at}>
-                  {expiryFormatter.format(new Date(donation.expires_at))}
+                  {dateFormatter.format(new Date(donation.expires_at))}
                 </time>
               </p>
+              {isVolunteer && <ClaimButton donationId={donation.id} />}
             </li>
           ))}
         </ul>
