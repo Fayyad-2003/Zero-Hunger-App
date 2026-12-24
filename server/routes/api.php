@@ -1,16 +1,16 @@
 <?php
 
-use App\Http\Controllers\Api\AdminSessionController;
-use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\CancelClaimController;
-use App\Http\Controllers\Api\ClaimDonationController;
-use App\Http\Controllers\Api\ConfirmDeliveryController;
-use App\Http\Controllers\Api\ConfirmPickupController;
-use App\Http\Controllers\Api\ListClaimsController;
-use App\Http\Controllers\Api\ListDonationsController;
-use App\Http\Controllers\Api\RegistrationController;
-use App\Http\Controllers\Api\ShowPickupCodeController;
-use App\Http\Controllers\Api\StoreDonationController;
+use App\Http\Controllers\Api\Admin\AdminSessionController;
+use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\Auth\RegistrationController;
+use App\Http\Controllers\Api\Claims\CancelClaimController;
+use App\Http\Controllers\Api\Claims\ClaimDonationController;
+use App\Http\Controllers\Api\Claims\ConfirmDeliveryController;
+use App\Http\Controllers\Api\Claims\ConfirmPickupController;
+use App\Http\Controllers\Api\Claims\ListClaimsController;
+use App\Http\Controllers\Api\Claims\ShowPickupCodeController;
+use App\Http\Controllers\Api\Donations\ListDonationsController;
+use App\Http\Controllers\Api\Donations\StoreDonationController;
 use App\Http\Middleware\EnsureAdminOrigin;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;

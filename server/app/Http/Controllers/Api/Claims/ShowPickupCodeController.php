@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Claims;
 
 use App\Enums\ClaimStatus;
 use App\Http\Controllers\Controller;

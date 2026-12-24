@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Claims;
 
 use App\Actions\Claims\CancelClaim;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ManageClaimRequest;
+use App\Http\Requests\Claims\ManageClaimRequest;
 use App\Http\Resources\ClaimResource;
 use App\Models\Claim;
 

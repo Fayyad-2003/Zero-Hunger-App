@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Auth;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -40,7 +40,7 @@ class LoginRequest extends FormRequest
                 'required',
                 'string',
                 'regex:/\A[^\x00]{1,72}\z/',
-            ]
+            ],
         ];
     }
 }

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Claims;
 
 use App\Actions\Claims\ConfirmDelivery;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ConfirmDeliveryRequest;
+use App\Http\Requests\Claims\ConfirmDeliveryRequest;
 use App\Http\Resources\ClaimResource;
 use App\Models\Claim;
 

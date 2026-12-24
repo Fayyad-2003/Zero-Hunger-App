@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Claims;
 
 use App\Actions\Claims\ConfirmPickup;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ConfirmPickupRequest;
+use App\Http\Requests\Claims\ConfirmPickupRequest;
 use App\Http\Resources\ClaimResource;
 use App\Models\Claim;
 use Illuminate\Validation\ValidationException;

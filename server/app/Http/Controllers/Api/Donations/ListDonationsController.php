@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Donations;
 
 use App\Actions\Donations\ListAvailableDonations;
 use App\Http\Controllers\Controller;
@@ -12,7 +12,7 @@ class ListDonationsController extends Controller
     public function __invoke(ListAvailableDonations $listDonations): JsonResponse
     {
         $page = $listDonations->execute()
-            ->through(fn($donation) => DonationResource::make($donation));
+            ->through(fn ($donation) => DonationResource::make($donation));
 
         return response()->json($page);
     }

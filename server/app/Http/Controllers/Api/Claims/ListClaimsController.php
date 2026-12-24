@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Claims;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ClaimResource;
@@ -15,7 +15,7 @@ class ListClaimsController extends Controller
             ->with('donation')
             ->orderByDesc('id')
             ->paginate(15)
-            ->through(fn($claim) => ClaimResource::make($claim));
+            ->through(fn ($claim) => ClaimResource::make($claim));
 
         return response()->json($claims);
     }
