@@ -2,9 +2,14 @@
 
 use App\Http\Controllers\Api\AdminSessionController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CancelClaimController;
 use App\Http\Controllers\Api\ClaimDonationController;
+use App\Http\Controllers\Api\ConfirmDeliveryController;
+use App\Http\Controllers\Api\ConfirmPickupController;
+use App\Http\Controllers\Api\ListClaimsController;
 use App\Http\Controllers\Api\ListDonationsController;
 use App\Http\Controllers\Api\RegistrationController;
+use App\Http\Controllers\Api\ShowPickupCodeController;
 use App\Http\Controllers\Api\StoreDonationController;
 use App\Http\Middleware\EnsureAdminOrigin;
 use App\Http\Middleware\EnsureUserIsAdmin;
@@ -31,6 +36,14 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::get('/donations', ListDonationsController::class)->name('api.v1.donations.index');
 
     Route::post('/donations/{donation}/claim', ClaimDonationController::class)->name('api.v1.donations.claim');
+    Route::get('/donations/{donation}/pickup-code', ShowPickupCodeController::class)->name('api.v1.donations.pickup-code');
+
+    Route::get('/claims', ListClaimsController::class)->name('api.v1.claims.index');
+    Route::post('/claims/{claim}/pickup', ConfirmPickupController::class)
+        ->middleware('throttle:5,1')
+        ->name('api.v1.claims.pickup');
+    Route::post('/claims/{claim}/deliver', ConfirmDeliveryController::class)->name('api.v1.claims.deliver');
+    Route::delete('/claims/{claim}', CancelClaimController::class)->name('api.v1.claims.cancel');
 });
 
 Route::prefix('v1/admin')->middleware(['auth:sanctum', EnsureUserIsAdmin::class])->name('api.v1.admin.')->group(function () {

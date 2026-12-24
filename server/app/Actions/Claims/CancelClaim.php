@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Actions\Claims;
+
+use App\Enums\ClaimStatus;
+use App\Enums\DonationStatus;
+use App\Models\Claim;
+use App\Models\Donation;
+use Illuminate\Support\Facades\DB;
+
+class CancelClaim
+{
+    /**
+     * Only an active claim can be cancelled: once the food has been
+     * picked up it cannot go back on the list. The donation is offered
+     * again, or marked expired if its time has passed.
+     */
+    public function execute(Claim $claim): bool
+    {
+        return DB::transaction(function () use ($claim): bool {
+            $updated = Claim::query()
+                ->whereKey($claim->getKey())
+                ->where('status', ClaimStatus::Active)
+                ->update([
+                    'status' => ClaimStatus::Cancelled,
+                    'cancelled_at' => now(),
+                    'pickup_code' => null,
+                ]);
+
+            if ($updated === 0) {
+                return false;
+            }
+
+            $donation = Donation::query()->findOrFail($claim->donation_id);
+
+            Donation::query()
+                ->whereKey($donation->getKey())
+                ->where('status', DonationStatus::Reserved)
+                ->update([
+                    'status' => $donation->expires_at->isFuture()
+                        ? DonationStatus::Available
+                        : DonationStatus::Expired,
+                ]);
+
+            return true;
+        }, attempts: 3);
+    }
+}

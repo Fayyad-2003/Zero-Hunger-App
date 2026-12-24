@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Hidden(['pickup_code_hash'])]
+#[Hidden(['pickup_code'])]
 class Claim extends Model
 {
     protected $attributes = [
@@ -28,6 +28,7 @@ class Claim extends Model
     {
         return [
             'status' => ClaimStatus::class,
+            'pickup_code' => 'encrypted',
             'picked_up_at' => 'datetime',
             'delivered_at' => 'datetime',
             'cancelled_at' => 'datetime',

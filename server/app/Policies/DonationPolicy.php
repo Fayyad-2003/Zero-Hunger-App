@@ -27,6 +27,11 @@ class DonationPolicy
             ->exists();
     }
 
+    public function viewPickupCode(User $user, Donation $donation): bool
+    {
+        return $this->owns($user, $donation);
+    }
+
     public function update(User $user, Donation $donation): bool
     {
         return $this->owns($user, $donation) && $donation->status->isEditable();

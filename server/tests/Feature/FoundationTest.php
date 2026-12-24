@@ -67,7 +67,7 @@ class FoundationTest extends TestCase
         $this->withToken($volunteer->createToken('test')->plainTextToken)
             ->postJson("/api/v1/donations/{$donation->id}/claim")
             ->assertCreated()
-            ->assertJsonMissingPath('data.pickup_code_hash')
+            ->assertJsonMissingPath('data.pickup_code')
             ->assertJsonPath('data.donation_id', $donation->id);
     }
 
