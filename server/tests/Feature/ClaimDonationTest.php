@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\DonationStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,8 +36,7 @@ class ClaimDonationTest extends TestCase
             ->assertJsonPath('data.volunteer_id', $first->id)
             ->assertJsonPath('data.status', 'active');
 
-        $this->assertSame('reserved', $donation->refresh()->status);
-
+        $this->assertSame(DonationStatus::Reserved, $donation->refresh()->status);
         Auth::forgetGuards();
 
         $this->withToken($second->createToken('test')->plainTextToken)

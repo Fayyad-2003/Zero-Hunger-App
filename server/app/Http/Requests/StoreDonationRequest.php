@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\UserRole;
 use App\Models\Donation;
 use Illuminate\Foundation\Http\FormRequest;
 

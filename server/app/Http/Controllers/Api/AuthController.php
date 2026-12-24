@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Actions\Auth\IssueLoginToken;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
+use App\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -25,7 +26,7 @@ class AuthController extends Controller
 
         return response()->json([
             'data' => [
-                'user' => $login['user']->only(['id', 'name', 'email', 'role']),
+                'user' => UserResource::make($login['user']),
                 'token' => $login['token'],
                 'token_type' => 'Bearer',
                 'expires_at' => $login['expiresAt']->toISOString(),
@@ -33,11 +34,9 @@ class AuthController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
-    public function me(Request $request): JsonResponse
+    public function me(Request $request): UserResource
     {
-        return response()->json([
-            'data' => $request->user()->only(['id', 'name', 'email', 'role']),
-        ]);
+        return UserResource::make($request->user());
     }
 
     public function logout(Request $request): Response
