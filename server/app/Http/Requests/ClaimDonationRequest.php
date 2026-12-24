@@ -13,7 +13,7 @@ class ClaimDonationRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->role === UserRole::Volunteer;
+        return $this->user()?->can('claim', $this->route('donation')) ?? false;
     }
 
     /**

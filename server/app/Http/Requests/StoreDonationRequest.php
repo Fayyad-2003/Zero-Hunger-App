@@ -3,13 +3,14 @@
 namespace App\Http\Requests;
 
 use App\Enums\UserRole;
+use App\Models\Donation;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreDonationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === UserRole::Donor;
+        return $this->user()?->can('create', Donation::class) ?? false;
     }
 
     public function rules(): array

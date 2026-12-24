@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Actions\Donations\CreateDonation;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreDonationRequest;
+use App\Http\Resources\DonationResource;
 use Illuminate\Http\JsonResponse;
 
 class StoreDonationController extends Controller
@@ -16,6 +17,8 @@ class StoreDonationController extends Controller
             $request->validated(),
         );
 
-        return response()->json(['data' => $donation], 201);
+        return DonationResource::make($donation)
+            ->response()
+            ->setStatusCode(201);
     }
 }

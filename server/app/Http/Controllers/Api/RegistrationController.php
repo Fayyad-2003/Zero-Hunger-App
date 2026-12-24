@@ -6,6 +6,7 @@ use App\Actions\Auth\RegisterUser;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 
 class RegistrationController extends Controller
@@ -21,13 +22,8 @@ class RegistrationController extends Controller
             role: UserRole::from($data['role']),
         );
 
-        return response()->json([
-            'data' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role->value,
-            ],
-        ], 201);
+        return UserResource::make($user->refresh())
+            ->response()
+            ->setStatusCode(201);
     }
 }

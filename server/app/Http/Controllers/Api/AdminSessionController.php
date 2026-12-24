@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Actions\Auth\StartAdminSession;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
+use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,8 +45,8 @@ class AdminSessionController extends Controller
 
     private function profile(User $user): JsonResponse
     {
-        return response()->json([
-            'data' => $user->only(['id', 'name', 'email', 'role']),
-        ])->header('Cache-Control', 'no-store');
+        return UserResource::make($user)
+            ->response()
+            ->header('Cache-Control', 'no-store');
     }
 }

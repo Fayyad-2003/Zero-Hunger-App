@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Actions\Donations\ClaimDonation;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ClaimDonationRequest;
+use App\Http\Resources\ClaimResource;
 use App\Models\Donation;
 use Illuminate\Http\JsonResponse;
 
@@ -19,6 +20,8 @@ class ClaimDonationController extends Controller
 
         abort_if($claim === null, 409, 'هذا التبرع غير متاح للحجز.');
 
-        return response()->json(['data' => $claim], 201);
+        return ClaimResource::make($claim)
+            ->response()
+            ->setStatusCode(201);
     }
 }

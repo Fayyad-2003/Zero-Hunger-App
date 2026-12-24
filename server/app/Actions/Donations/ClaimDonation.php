@@ -2,6 +2,7 @@
 
 namespace App\Actions\Donations;
 
+use App\Enums\DonationStatus;
 use App\Models\Claim;
 use App\Models\Donation;
 use App\Models\User;
@@ -14,9 +15,9 @@ class ClaimDonation
         return DB::transaction(function () use ($donation, $volunteer): ?Claim {
             $updated = Donation::query()
                 ->whereKey($donation->getKey())
-                ->where('status', 'available')
+                ->where('status', DonationStatus::Available)
                 ->where('expires_at', '>', now())
-                ->update(['status' => 'reserved']);
+                ->update(['status' => DonationStatus::Reserved]);
 
             if ($updated === 0) {
                 return null;
