@@ -38,6 +38,7 @@ export default async function DonationPage(
   const isOwner = donation.donor_id === session.user.id;
   const isVolunteer = session.user.role === "volunteer";
   const volunteer = donation.active_claim?.volunteer;
+  const deadline = isOwner ? donation.active_claim?.pickup_deadline : null;
 
   return (
     <main>
@@ -79,6 +80,14 @@ export default async function DonationPage(
       )}
 
       {isOwner && volunteer && <p>المتطوع: {volunteer.name}</p>}
+      {deadline && (
+        <p>
+          مهلة الاستلام حتى{" "}
+          <time dateTime={deadline}>
+            {dateFormatter.format(new Date(deadline))}
+          </time>
+        </p>
+      )}
 
       {isOwner && isAvailable && (
         <>

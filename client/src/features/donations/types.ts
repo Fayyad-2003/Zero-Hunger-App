@@ -15,6 +15,9 @@ export type Claim = {
   notes: string | null;
   picked_up_at: string | null;
   delivered_at: string | null;
+  cancel_reason: "volunteer" | "timeout" | null;
+  /** Set only while the claim is active: after this time it is released. */
+  pickup_deadline: string | null;
   created_at: string;
   volunteer?: { id: number; name: string };
   donation?: Donation;

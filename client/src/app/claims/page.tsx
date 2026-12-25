@@ -51,6 +51,18 @@ export default async function ClaimsPage({ searchParams }: Props) {
               <li key={claim.id}>
                 <h2>{donation?.title ?? `تبرع رقم ${claim.donation_id}`}</h2>
                 <p>الحالة: {claimStatusLabels[claim.status]}</p>
+                {claim.pickup_deadline && (
+                  <p>
+                    استلم قبل{" "}
+                    <time dateTime={claim.pickup_deadline}>
+                      {dateFormatter.format(new Date(claim.pickup_deadline))}
+                    </time>
+                    ، وإلا يُلغى الحجز تلقائيًا ويعود التبرع للقائمة.
+                  </p>
+                )}
+                {claim.cancel_reason === "timeout" && (
+                  <p>أُلغي هذا الحجز تلقائيًا لانتهاء مهلة الاستلام.</p>
+                )}
                 {donation && (
                   <>
                     <p>

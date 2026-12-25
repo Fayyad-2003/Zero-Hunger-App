@@ -21,6 +21,8 @@ class ClaimResource extends JsonResource
             'picked_up_at' => $this->picked_up_at?->toISOString(),
             'delivered_at' => $this->delivered_at?->toISOString(),
             'cancelled_at' => $this->cancelled_at?->toISOString(),
+            'cancel_reason' => $this->cancel_reason?->value,
+            'pickup_deadline' => $this->pickupDeadline()?->toISOString(),
             'created_at' => $this->created_at?->toISOString(),
             'donation' => DonationResource::make($this->whenLoaded('donation')),
             'volunteer' => $this->whenLoaded('volunteer', fn() => [

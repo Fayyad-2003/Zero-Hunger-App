@@ -59,6 +59,7 @@ export default async function MyDonationsPage({ searchParams }: Props) {
           {donations.map((donation) => {
             const code = codes.get(donation.id);
             const volunteer = donation.active_claim?.volunteer;
+            const deadline = donation.active_claim?.pickup_deadline;
 
             return (
               <li key={donation.id}>
@@ -80,6 +81,14 @@ export default async function MyDonationsPage({ searchParams }: Props) {
                   </time>
                 </p>
                 {volunteer && <p>المتطوع: {volunteer.name}</p>}
+                {deadline && (
+                  <p>
+                    مهلة الاستلام حتى{" "}
+                    <time dateTime={deadline}>
+                      {dateFormatter.format(new Date(deadline))}
+                    </time>
+                  </p>
+                )}
                 {code && (
                   <p>
                     رمز الاستلام:{" "}
