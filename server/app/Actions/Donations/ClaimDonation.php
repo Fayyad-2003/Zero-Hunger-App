@@ -6,13 +6,16 @@ use App\Enums\DonationStatus;
 use App\Models\Claim;
 use App\Models\Donation;
 use App\Models\User;
+use App\Services\ClaimNotifier;
 use Illuminate\Support\Facades\DB;
 
 class ClaimDonation
 {
+    public function __construct(private ClaimNotifier $notifier) {}
+
     public function execute(Donation $donation, User $volunteer): ?Claim
     {
-        return DB::transaction(function () use ($donation, $volunteer): ?Claim {
+        $claim = DB::transaction(function () use ($donation, $volunteer): ?Claim {
             $updated = Donation::query()
                 ->whereKey($donation->getKey())
                 ->where('status', DonationStatus::Available)
@@ -32,6 +35,12 @@ class ClaimDonation
 
             return $claim->refresh();
         }, attempts: 3);
+
+        if ($claim !== null) {
+            $this->notifier->claimed($claim);
+        }
+
+        return $claim;
     }
 
     private static function newPickupCode(): string

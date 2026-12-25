@@ -7,10 +7,13 @@ use App\Enums\ClaimStatus;
 use App\Enums\DonationStatus;
 use App\Models\Claim;
 use App\Models\Donation;
+use App\Services\ClaimNotifier;
 use Illuminate\Support\Facades\DB;
 
 class CancelClaim
 {
+    public function __construct(private ClaimNotifier $notifier) {}
+
     /**
      * Only an active claim can be cancelled: once the food has been
      * picked up it cannot go back on the list. The donation is offered
@@ -18,7 +21,7 @@ class CancelClaim
      */
     public function execute(Claim $claim, ClaimCancelReason $reason = ClaimCancelReason::Volunteer): bool
     {
-        return DB::transaction(function () use ($claim, $reason): bool {
+        $done = DB::transaction(function () use ($claim, $reason): bool {
             $updated = Claim::query()
                 ->whereKey($claim->getKey())
                 ->where('status', ClaimStatus::Active)
@@ -46,5 +49,11 @@ class CancelClaim
 
             return true;
         }, attempts: 3);
+
+        if ($done) {
+            $this->notifier->cancelled($claim, $reason);
+        }
+
+        return $done;
     }
 }

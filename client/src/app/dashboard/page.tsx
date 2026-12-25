@@ -1,6 +1,7 @@
 import Form from "next/form";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../features/auth/session";
+import { getUnreadCount } from "../../features/notifications/api";
 import { logoutAction } from "./actions";
 import Link from "next/link";
 
@@ -22,7 +23,10 @@ export default async function DashboardPage({ searchParams }: Props) {
 
   const { user } = session;
 
-  const { error } = await searchParams;
+  const [{ error }, unread] = await Promise.all([
+    searchParams,
+    getUnreadCount(),
+  ]);
 
   return (
     <main>
@@ -33,6 +37,13 @@ export default async function DashboardPage({ searchParams }: Props) {
       </p>
       <p>
         الدور <bdi>{user.role}</bdi>
+      </p>
+
+      <p>
+        <Link href="/notifications">
+          الإشعارات
+          {unread ? ` (${unread} جديد)` : ""}
+        </Link>
       </p>
 
       <p>

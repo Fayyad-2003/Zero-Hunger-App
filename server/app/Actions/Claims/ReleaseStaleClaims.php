@@ -23,6 +23,7 @@ class ReleaseStaleClaims
         Claim::query()
             ->where('status', ClaimStatus::Active)
             ->where('created_at', '<=', $cutoff)
+            ->with('donation.donor', 'volunteer')
             ->chunkById(100, function ($claims) use (&$released) {
                 foreach ($claims as $claim) {
                     if ($this->cancelClaim->execute($claim, ClaimCancelReason::Timeout)) {

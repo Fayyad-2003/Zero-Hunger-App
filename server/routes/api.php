@@ -15,6 +15,10 @@ use App\Http\Controllers\Api\Donations\ListMyDonationsController;
 use App\Http\Controllers\Api\Donations\ShowDonationController;
 use App\Http\Controllers\Api\Donations\StoreDonationController;
 use App\Http\Controllers\Api\Donations\UpdateDonationController;
+use App\Http\Controllers\Api\Notifications\ListNotificationsController;
+use App\Http\Controllers\Api\Notifications\MarkAllNotificationsReadController;
+use App\Http\Controllers\Api\Notifications\MarkNotificationReadController;
+use App\Http\Controllers\Api\Notifications\UnreadNotificationsCountController;
 use App\Http\Middleware\EnsureAdminOrigin;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -52,6 +56,13 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         ->name('api.v1.claims.pickup');
     Route::post('/claims/{claim}/deliver', ConfirmDeliveryController::class)->name('api.v1.claims.deliver');
     Route::delete('/claims/{claim}', CancelClaimController::class)->name('api.v1.claims.cancel');
+
+    Route::get('/notifications', ListNotificationsController::class)->name('api.v1.notifications.index');
+    Route::get('/notifications/unread-count', UnreadNotificationsCountController::class)->name('api.v1.notifications.unread-count');
+    Route::post('/notifications/read-all', MarkAllNotificationsReadController::class)->name('api.v1.notifications.read-all');
+    Route::post('/notifications/{notification}/read', MarkNotificationReadController::class)
+        ->whereUuid('notification')
+        ->name('api.v1.notifications.read');
 });
 
 Route::prefix('v1/admin')->middleware(['auth:sanctum', EnsureUserIsAdmin::class])->name('api.v1.admin.')->group(function () {
