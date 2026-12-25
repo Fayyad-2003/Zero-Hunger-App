@@ -9,9 +9,12 @@ use App\Http\Controllers\Api\Claims\ConfirmDeliveryController;
 use App\Http\Controllers\Api\Claims\ConfirmPickupController;
 use App\Http\Controllers\Api\Claims\ListClaimsController;
 use App\Http\Controllers\Api\Claims\ShowPickupCodeController;
+use App\Http\Controllers\Api\Donations\CancelDonationController;
 use App\Http\Controllers\Api\Donations\ListDonationsController;
 use App\Http\Controllers\Api\Donations\ListMyDonationsController;
+use App\Http\Controllers\Api\Donations\ShowDonationController;
 use App\Http\Controllers\Api\Donations\StoreDonationController;
+use App\Http\Controllers\Api\Donations\UpdateDonationController;
 use App\Http\Middleware\EnsureAdminOrigin;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -36,6 +39,9 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::post('/donations', StoreDonationController::class)->name('api.v1.donations.store');
     Route::get('/donations', ListDonationsController::class)->name('api.v1.donations.index');
     Route::get('/my-donations', ListMyDonationsController::class)->name('api.v1.donations.mine');
+    Route::get('/donations/{donation}', ShowDonationController::class)->name('api.v1.donations.show');
+    Route::patch('/donations/{donation}', UpdateDonationController::class)->name('api.v1.donations.update');
+    Route::delete('/donations/{donation}', CancelDonationController::class)->name('api.v1.donations.cancel');
 
     Route::post('/donations/{donation}/claim', ClaimDonationController::class)->name('api.v1.donations.claim');
     Route::get('/donations/{donation}/pickup-code', ShowPickupCodeController::class)->name('api.v1.donations.pickup-code');

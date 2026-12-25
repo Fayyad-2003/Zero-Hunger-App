@@ -2,7 +2,7 @@
 
 import Form from "next/form";
 import { useActionState, useState } from "react";
-import { publishDonation } from "./actions";
+import type { DonationFormState } from "../../../features/donations/types";
 
 type Field = {
   name: string;
@@ -53,9 +53,24 @@ const fields: Field[] = [
   },
 ];
 
-export default function DonationForm() {
-  const [state, formAction, pending] = useActionState(publishDonation, {});
-  const [values, setValues] = useState<Record<string, string>>({});
+type Props = {
+  action: (
+    state: DonationFormState,
+    form: FormData,
+  ) => Promise<DonationFormState>;
+  initialValues?: Record<string, string>;
+  submitLabel?: string;
+  pendingLabel?: string;
+};
+
+export default function DonationForm({
+  action,
+  initialValues = {},
+  submitLabel = "نشر التبرع",
+  pendingLabel = "جارٍ نشر التبرع…",
+}: Props) {
+  const [state, formAction, pending] = useActionState(action, {});
+  const [values, setValues] = useState<Record<string, string>>(initialValues);
 
   function update(name: string, value: string) {
     setValues((current) => ({ ...current, [name]: value }));
@@ -103,7 +118,7 @@ export default function DonationForm() {
       </div>
 
       <button type="submit" disabled={pending}>
-        {pending ? "جارٍ نشر التبرع…" : "نشر التبرع"}
+        {pending ? pendingLabel : submitLabel}
       </button>
     </Form>
   );

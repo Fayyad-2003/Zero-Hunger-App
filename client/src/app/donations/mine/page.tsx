@@ -62,7 +62,11 @@ export default async function MyDonationsPage({ searchParams }: Props) {
 
             return (
               <li key={donation.id}>
-                <h2>{donation.title}</h2>
+                <h2>
+                  <Link href={`/donations/${donation.id}`}>
+                    {donation.title}
+                  </Link>
+                </h2>
                 {donation.status && (
                   <p>الحالة: {donationStatusLabels[donation.status]}</p>
                 )}

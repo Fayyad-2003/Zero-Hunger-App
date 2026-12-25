@@ -22,6 +22,8 @@ export type Claim = {
 
 export type Donation = {
   id: number;
+  donor_id?: number;
+  donor?: { id: number; name: string };
   title: string;
   description: string | null;
   quantity_kg: string;
@@ -31,6 +33,12 @@ export type Donation = {
   expires_at: string;
   status?: DonationStatus;
   active_claim?: Claim | null;
+};
+
+export type DonationFormState = {
+  message?: string;
+  errors?: Record<string, string[]>;
+  values?: Record<string, string>;
 };
 
 export const donationStatusLabels: Record<DonationStatus, string> = {

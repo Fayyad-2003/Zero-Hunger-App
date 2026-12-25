@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../../features/auth/session";
+import { publishDonation } from "./actions";
 import DonationForm from "./DonationForm";
 
 export default async function NewDonationPage() {
@@ -29,7 +30,7 @@ export default async function NewDonationPage() {
     <main>
       <Link href="/donations">التبرعات المتاحة</Link>
       <h1>نشر تبرع</h1>
-      <DonationForm />
+      <DonationForm action={publishDonation} />
     </main>
   );
 }

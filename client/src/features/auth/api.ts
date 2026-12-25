@@ -6,7 +6,7 @@ type TokenResult =
   | { status: "issued"; token: string; expires: Date }
   | { status: "invalid" | "limited" | "unavailable" };
 
-type User = { name: string; email: string; role: string };
+type User = { id: number; name: string; email: string; role: string };
 
 type UserResult =
   | { status: "authenticated"; user: User }
@@ -66,8 +66,9 @@ export async function fetchUser(token: string): Promise<UserResult> {
   if (!response?.ok) return { status: "unavailable" };
 
   const payload = await response.json().catch(() => null);
-  const { name, email, role } = payload?.data ?? {};
+  const { id, name, email, role } = payload?.data ?? {};
   if (
+    typeof id !== "number" ||
     typeof name !== "string" ||
     typeof email !== "string" ||
     typeof role !== "string"
@@ -75,7 +76,7 @@ export async function fetchUser(token: string): Promise<UserResult> {
     return { status: "unavailable" };
   }
 
-  return { status: "authenticated", user: { name, email, role } };
+  return { status: "authenticated", user: { id, name, email, role } };
 }
 
 export async function revokeToken(token: string) {

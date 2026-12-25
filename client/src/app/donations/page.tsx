@@ -51,7 +51,9 @@ export default async function DonationsPage({ searchParams }: Props) {
         <ul>
           {donations.map((donation) => (
             <li key={donation.id}>
-              <h2>{donation.title}</h2>
+              <h2>
+                <Link href={`/donations/${donation.id}`}>{donation.title}</Link>
+              </h2>
               {donation.description && <p>{donation.description}</p>}
               <p>
                 الكمية <bdi>{donation.quantity_kg}</bdi> كجم

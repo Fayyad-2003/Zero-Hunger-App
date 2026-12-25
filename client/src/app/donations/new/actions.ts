@@ -2,13 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { DonationFormState } from "../../../features/donations/types";
 import { createDonation } from "./data";
 
-type FormState = {
-  message?: string;
-  errors?: Record<string, string[]>;
-  values?: Record<string, string>;
-};
+type FormState = DonationFormState;
 
 export async function publishDonation(
   _previousState: FormState,
