@@ -40,6 +40,10 @@ export default async function DashboardPage({ searchParams }: Props) {
       </p>
 
       <p>
+        <Link href="/profile">ملفي الشخصي ونقاط الأثر</Link>
+      </p>
+
+      <p>
         <Link href="/notifications">
           الإشعارات
           {unread ? ` (${unread} جديد)` : ""}

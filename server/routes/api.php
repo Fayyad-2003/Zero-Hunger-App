@@ -19,6 +19,9 @@ use App\Http\Controllers\Api\Notifications\ListNotificationsController;
 use App\Http\Controllers\Api\Notifications\MarkAllNotificationsReadController;
 use App\Http\Controllers\Api\Notifications\MarkNotificationReadController;
 use App\Http\Controllers\Api\Notifications\UnreadNotificationsCountController;
+use App\Http\Controllers\Api\Profile\ShowProfileController;
+use App\Http\Controllers\Api\Profile\UpdatePasswordController;
+use App\Http\Controllers\Api\Profile\UpdateProfileController;
 use App\Http\Middleware\EnsureAdminOrigin;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -63,6 +66,12 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::post('/notifications/{notification}/read', MarkNotificationReadController::class)
         ->whereUuid('notification')
         ->name('api.v1.notifications.read');
+
+    Route::get('/profile', ShowProfileController::class)->name('api.v1.profile.show');
+    Route::patch('/profile', UpdateProfileController::class)->name('api.v1.profile.update');
+    Route::put('/profile/password', UpdatePasswordController::class)
+        ->middleware('throttle:5,1')
+        ->name('api.v1.profile.password');
 });
 
 Route::prefix('v1/admin')->middleware(['auth:sanctum', EnsureUserIsAdmin::class])->name('api.v1.admin.')->group(function () {
