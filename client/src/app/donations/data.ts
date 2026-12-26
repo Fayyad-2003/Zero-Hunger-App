@@ -6,6 +6,8 @@ type Donation = {
   description: string | null;
   quantity_kg: string;
   expires_at: string;
+  /** Present only in a nearby search, measured to an approximate point. */
+  distance_km?: number;
 };
 
 type DonationPage = {
@@ -18,7 +20,10 @@ type Result =
   | { status: "ok"; page: DonationPage }
   | { status: "unauthenticated" | "unavailable" };
 
-export async function getDonations(page: number): Promise<Result> {
+export async function getDonations(
+  page: number,
+  near: { lat: number; lng: number; radiusKm: number } | null = null,
+): Promise<Result> {
   const token = await getSessionToken();
   if (!token) return { status: "unauthenticated" };
 
@@ -29,6 +34,11 @@ export async function getDonations(page: number): Promise<Result> {
   try {
     const url = new URL(`${baseUrl}/donations`);
     url.searchParams.set("page", String(page));
+    if (near) {
+      url.searchParams.set("lat", String(near.lat));
+      url.searchParams.set("lng", String(near.lng));
+      url.searchParams.set("radius_km", String(near.radiusKm));
+    }
 
     const response = await fetch(url, {
       headers: {

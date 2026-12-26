@@ -17,6 +17,8 @@ export async function updateProfileAction(
   const values = {
     name: read(form, "name").trim(),
     phone: read(form, "phone").trim(),
+    latitude: read(form, "latitude").trim(),
+    longitude: read(form, "longitude").trim(),
   };
 
   const response = await apiRequest("/profile", {

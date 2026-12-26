@@ -26,10 +26,13 @@ class DonationResource extends JsonResource
             'pickup_address' => $this->whenHas('pickup_address'),
             'latitude' => $this->whenHas('latitude'),
             'longitude' => $this->whenHas('longitude'),
+            'approx_latitude' => $this->whenHas('approx_latitude'),
+            'approx_longitude' => $this->whenHas('approx_longitude'),
+            'distance_km' => $this->whenHas('distance_km'),
             'expires_at' => $this->expires_at?->toISOString(),
-            'status' => $this->whenHas('status', fn() => $this->status->value),
-            'created_at' => $this->whenHas('created_at', fn() => $this->created_at?->toISOString()),
-            'donor' => $this->whenLoaded('donor', fn() => [
+            'status' => $this->whenHas('status', fn () => $this->status->value),
+            'created_at' => $this->whenHas('created_at', fn () => $this->created_at?->toISOString()),
+            'donor' => $this->whenLoaded('donor', fn () => [
                 'id' => $this->donor->id,
                 'name' => $this->donor->name,
             ]),

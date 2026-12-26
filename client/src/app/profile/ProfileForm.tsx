@@ -5,16 +5,32 @@ import { useActionState } from "react";
 import { FieldError, FormMessage } from "../../features/profile/FormMessage";
 import type { FormState } from "../../features/profile/types";
 import { updateProfileAction } from "./actions";
+import LocationFields from "./LocationFields";
 
-type Props = { name: string; phone: string | null };
+type Props = {
+  name: string;
+  phone: string | null;
+  latitude: string | null;
+  longitude: string | null;
+};
 
-export default function ProfileForm({ name, phone }: Props) {
+export default function ProfileForm({
+  name,
+  phone,
+  latitude,
+  longitude,
+}: Props) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     updateProfileAction,
     {},
   );
   const errors = state.errors ?? {};
-  const values = state.values ?? { name, phone: phone ?? "" };
+  const values = state.values ?? {
+    name,
+    phone: phone ?? "",
+    latitude: latitude ?? "",
+    longitude: longitude ?? "",
+  };
 
   return (
     <Form action={formAction}>
@@ -52,6 +68,12 @@ export default function ProfileForm({ name, phone }: Props) {
         />
         <FieldError id="phone" errors={errors.phone} />
       </p>
+
+      <LocationFields
+        latitude={values.latitude}
+        longitude={values.longitude}
+        errors={errors}
+      />
 
       <button type="submit" disabled={pending}>
         {pending ? "جارٍ الحفظ…" : "حفظ"}

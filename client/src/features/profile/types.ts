@@ -5,6 +5,8 @@ export type Profile = {
     email: string;
     role: string;
     phone: string | null;
+    latitude: string | null;
+    longitude: string | null;
     impact_score: number;
   };
   stats: {

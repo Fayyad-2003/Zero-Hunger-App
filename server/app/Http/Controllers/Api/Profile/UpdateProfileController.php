@@ -8,7 +8,7 @@ use App\Http\Resources\UserResource;
 
 class UpdateProfileController extends Controller
 {
-    /** Name and phone only: the email and role are not changed here. */
+    /** Name, phone and location only: the email and role are not changed here. */
     public function __invoke(UpdateProfileRequest $request): UserResource
     {
         $user = $request->user();

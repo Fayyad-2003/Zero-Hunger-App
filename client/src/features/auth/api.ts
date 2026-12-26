@@ -6,7 +6,14 @@ type TokenResult =
   | { status: "issued"; token: string; expires: Date }
   | { status: "invalid" | "limited" | "unavailable" };
 
-type User = { id: number; name: string; email: string; role: string };
+type User = {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  /** The saved location, as decimal strings, when both halves are set. */
+  location: { lat: string; lng: string } | null;
+};
 
 type UserResult =
   | { status: "authenticated"; user: User }
@@ -66,7 +73,7 @@ export async function fetchUser(token: string): Promise<UserResult> {
   if (!response?.ok) return { status: "unavailable" };
 
   const payload = await response.json().catch(() => null);
-  const { id, name, email, role } = payload?.data ?? {};
+  const { id, name, email, role, latitude, longitude } = payload?.data ?? {};
   if (
     typeof id !== "number" ||
     typeof name !== "string" ||
@@ -76,7 +83,15 @@ export async function fetchUser(token: string): Promise<UserResult> {
     return { status: "unavailable" };
   }
 
-  return { status: "authenticated", user: { id, name, email, role } };
+  const location =
+    typeof latitude === "string" && typeof longitude === "string"
+      ? { lat: latitude, lng: longitude }
+      : null;
+
+  return {
+    status: "authenticated",
+    user: { id, name, email, role, location },
+  };
 }
 
 export async function revokeToken(token: string) {

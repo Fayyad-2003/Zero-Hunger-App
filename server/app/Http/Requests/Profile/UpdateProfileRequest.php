@@ -14,12 +14,14 @@ class UpdateProfileRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $phone = $this->input('phone');
+        // An empty field clears the value.
+        foreach (['phone', 'latitude', 'longitude'] as $field) {
+            $value = $this->input($field);
 
-        // An empty field clears the phone number.
-        if (is_string($phone)) {
-            $phone = trim($phone);
-            $this->merge(['phone' => $phone === '' ? null : $phone]);
+            if (is_string($value)) {
+                $value = trim($value);
+                $this->merge([$field => $value === '' ? null : $value]);
+            }
         }
     }
 
@@ -29,6 +31,10 @@ class UpdateProfileRequest extends FormRequest
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'phone' => ['sometimes', 'nullable', 'string', 'max:20', 'regex:/\A\+?[0-9 ]{7,19}\z/'],
+            // The saved location is the default point for "near me". No
+            // "sometimes" here: one half without the other must fail.
+            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90', 'decimal:0,6'],
+            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180', 'decimal:0,6'],
         ];
     }
 

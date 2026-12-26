@@ -18,6 +18,9 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'role' => $this->role->value,
             'phone' => $this->phone,
+            // Only ever sent to the user themself (login, /me, /profile).
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
             'impact_score' => $this->impact_score ?? 0,
             'status' => $this->status?->value,
         ];

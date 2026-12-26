@@ -2,23 +2,38 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "../../features/auth/session";
 import ClaimButton from "../../features/donations/ClaimButton";
+import NearbySearch from "../../features/donations/NearbySearch";
+import { parseNear } from "../../features/geo/locate";
 import { dateFormatter } from "../../lib";
 import { getDonations } from "./data";
 
 type Props = {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<{
+    page?: string | string[];
+    lat?: string | string[];
+    lng?: string | string[];
+    radius_km?: string | string[];
+  }>;
 };
 
+const distanceFormatter = new Intl.NumberFormat("ar-SA", {
+  maximumFractionDigits: 1,
+});
+
 export default async function DonationsPage({ searchParams }: Props) {
-  const { page: rawPage } = await searchParams;
+  const params = await searchParams;
+  const rawPage = params.page;
+  const near = parseNear(params);
   const parsedPage = typeof rawPage === "string" ? Number(rawPage) : 1;
   const page =
     Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
   const [result, session] = await Promise.all([
-    getDonations(page),
+    getDonations(page, near),
     getSessionUser(),
   ]);
+  const savedLocation =
+    session.status === "authenticated" ? session.user.location : null;
   const isVolunteer =
     session.status === "authenticated" && session.user.role === "volunteer";
 
@@ -36,8 +51,19 @@ export default async function DonationsPage({ searchParams }: Props) {
 
   const { data: donations, current_page, last_page } = result.page;
 
-  if (current_page > last_page) {
-    redirect(`/donations?page=${last_page}`);
+  // Keeps the nearby search in the page links.
+  const pageHref = (target: number) => {
+    const query = new URLSearchParams({ page: String(target) });
+    if (near) {
+      query.set("lat", String(near.lat));
+      query.set("lng", String(near.lng));
+      query.set("radius_km", String(near.radiusKm));
+    }
+    return `/donations?${query}`;
+  };
+
+  if (last_page > 0 && current_page > last_page) {
+    redirect(pageHref(last_page));
   }
 
   return (
@@ -45,8 +71,21 @@ export default async function DonationsPage({ searchParams }: Props) {
       <Link href="/dashboard">العودة إلى حسابي</Link>
       <h1>التبرعات المتاحة</h1>
 
+      <NearbySearch saved={savedLocation} current={near} />
+
+      {near && (
+        <p role="status">
+          التبرعات ضمن {near.radiusKm} كم، الأقرب أولًا. المسافات تقريبية، ويظهر
+          العنوان الدقيق بعد الحجز.
+        </p>
+      )}
+
       {donations.length === 0 ? (
-        <p>لا توجد تبرعات متاحة حاليًا.</p>
+        <p>
+          {near
+            ? "لا توجد تبرعات متاحة ضمن هذه المسافة. جرّب مسافة أكبر."
+            : "لا توجد تبرعات متاحة حاليًا."}
+        </p>
       ) : (
         <ul>
           {donations.map((donation) => (
@@ -58,6 +97,12 @@ export default async function DonationsPage({ searchParams }: Props) {
               <p>
                 الكمية <bdi>{donation.quantity_kg}</bdi> كجم
               </p>
+              {donation.distance_km !== undefined && (
+                <p>
+                  على بعد نحو{" "}
+                  <bdi>{distanceFormatter.format(donation.distance_km)}</bdi> كم
+                </p>
+              )}
               <p>
                 ينتهي في{" "}
                 <time dateTime={donation.expires_at}>
@@ -73,14 +118,14 @@ export default async function DonationsPage({ searchParams }: Props) {
       {last_page > 1 && (
         <nav aria-label="صفحات التبرعات">
           {current_page > 1 && (
-            <Link href={`/donations?page=${current_page - 1}`}>السابقة</Link>
+            <Link href={pageHref(current_page - 1)}>السابقة</Link>
           )}
           <span>
             {" "}
             الصفحة {current_page} من {last_page}{" "}
           </span>
           {current_page < last_page && (
-            <Link href={`/donations?page=${current_page + 1}`}>التالية</Link>
+            <Link href={pageHref(current_page + 1)}>التالية</Link>
           )}
         </nav>
       )}

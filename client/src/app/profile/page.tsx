@@ -64,7 +64,12 @@ export default async function ProfilePage() {
           البريد الإلكتروني <bdi>{user.email}</bdi>
         </p>
         <p>نوع الحساب: {roleLabels[user.role] ?? user.role}</p>
-        <ProfileForm name={user.name} phone={user.phone} />
+        <ProfileForm
+          name={user.name}
+          phone={user.phone}
+          latitude={user.latitude}
+          longitude={user.longitude}
+        />
       </section>
 
       <section aria-labelledby="password-heading">
